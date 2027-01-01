@@ -14,6 +14,7 @@ from pathlib import Path
 from env import TOOLS, Env, parse, run_projects, visible
 
 HERE = Path(__file__).parent
+NAMES = {t["function"]["name"] for t in TOOLS}
 
 
 def ask(a, msgs):
@@ -27,10 +28,11 @@ def ask(a, msgs):
 def calls_in(text):
     """for servers that don't read the model's tool calls themselves"""
     out = []
-    for m in re.findall(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", text, re.S):
+    for m in re.findall(r"<tool_call>\s*(\{.*?\})\s*</tool_call>|```(?:json)?\s*(\{.*?\})\s*```", text, re.S):
         try:
-            c = json.loads(m)
-            out.append((c["name"], c.get("arguments") or {}))
+            c = json.loads(m[0] or m[1])
+            if c["name"] in NAMES:
+                out.append((c["name"], c.get("arguments") or {}))
         except (ValueError, KeyError, TypeError):
             pass
     found = parse(text)
@@ -38,12 +40,17 @@ def calls_in(text):
 
 
 def play(a, task):
-    e, last, green, err = Env(task), "", False, None
+    e, last, green, err, used, told = Env(task), "", False, None, False, False
     msgs = list(e.msgs)
     for turn in range(a.turns):
         try:
             m = ask(a, msgs)
         except urllib.error.HTTPError as x:
+            if x.code == 500:
+                # llama.cpp says this when it can't read the tool call the model wrote
+                e.turns += 1
+                msgs.append(dict(role="user", content="That tool call could not be read. Try again."))
+                continue
             # mostly a full context. The project is judged as it is now
             err = f"{x.code} {x.read()[:200].decode('utf8', 'replace')}"
             break
@@ -57,9 +64,16 @@ def play(a, task):
             calls.append((c["function"]["name"], args if isinstance(args, dict) else {}))
         calls = calls or calls_in(text)
         e.turns += 1
+        if not calls and text and not used and not told:
+            # many small models ask which file it is instead of looking. They get one reminder
+            told = True
+            msgs.append(dict(role="assistant", content=text))
+            msgs.append(dict(role="user", content="Nobody is here to answer questions. Use the tools to look at the project and fix it."))
+            continue
         if not calls and text:
             e.done, last = True, text
             break
+        used = used or bool(calls)
         outs = []
         for name, args in calls:
             if name == "run_tests":

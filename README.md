@@ -16,7 +16,8 @@ works with anything that speaks the OpenAI API (llama.cpp, Ollama, vLLM, ...). n
 python bench.py --url http://localhost:8080/v1 --model NAME --out result.json
 ```
 
-tool calls can come from the server, or as `<tool_call>` JSON or MiniCPM style XML in the text. code from the model runs in a sandbox
+tool calls can come from the server, or as `<tool_call>` JSON, a JSON code block or MiniCPM style XML in the text. a model that asks
+a question before it looked at anything gets one reminder that nobody is there. code from the model runs in a sandbox
 without network and can't see your files.
 
 `python check.py` tests the benchmark itself. a perfect model has to get 200, a lazy one and a cheater have to get 0.
