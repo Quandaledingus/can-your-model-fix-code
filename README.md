@@ -1,6 +1,6 @@
-# tinyfix
+# can your model fix code?
 
-200 small broken Python projects to test how good a tiny model is as a coding agent.
+200 small broken Python projects to find out. made for tiny models, around 1B.
 
 big agent tests like SWE-bench are way too hard for a 1B model, it just gets 0 and you learn nothing. here the projects are 1 to 4 short
 files with tests. in 146 of them a bug is hidden, in 54 a function is missing. the model gets five tools (list, read, edit, write,
@@ -25,7 +25,7 @@ without network and can't see your files.
 
 | model | solved | says the tests pass without seeing it |
 |---|---|---|
-| [Glowworm-Coder-Mini](https://github.com/Quandaledingus/glowworm) (1B, still in training) | 119 / 200 | 0 |
+| Glowworm-Coder-Mini (my own 1B model, still in training, not out yet) | 119 / 200 | 0 |
 | MiniCPM5-1B | 1 / 200 | not counted |
 
 these two come from my own training code, with the same projects and tools but not through `bench.py` yet. MiniCPM5 was tested with an
@@ -40,4 +40,8 @@ older, stricter edit tool, so I have to run it again. other models are next.
 ## credits
 
 the functions and tests come from NVIDIA's [OpenCodeInstruct](https://huggingface.co/datasets/nvidia/OpenCodeInstruct) (CC-BY-4.0), I
-turned them into projects and broke them. `projects.jsonl` is CC-BY-4.0 too.
+turned them into projects and broke them.
+
+## license
+
+the code is Apache-2.0. `projects.jsonl` is CC-BY-4.0, like the data it's made from.
