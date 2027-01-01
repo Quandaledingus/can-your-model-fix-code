@@ -89,9 +89,10 @@ def main():
     ap.add_argument("--parallel", type=int, default=4)
     ap.add_argument("--timeout", type=float, default=600)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--projects", default=HERE / "projects.jsonl", help="your own projects in the same format")
     ap.add_argument("--out", help="where to save every conversation")
     a = ap.parse_args()
-    tasks = [json.loads(l) for l in open(HERE / "projects.jsonl")][:a.limit]
+    tasks = [json.loads(l) for l in open(a.projects)][:a.limit]
     t0, res = time.time(), []
     with ThreadPoolExecutor(a.parallel) as ex:
         for r in ex.map(lambda t: play(a, t), tasks):
