@@ -49,7 +49,9 @@ for path, imports, cases in tests:
         continue
     for t in cases:
         try:
-            n = ast.parse(t).body[0].test
+            *before, n = ast.parse(t).body
+            n = n.test
+            exec(compile(ast.Module(before, []), "t", "exec"), ns)
             if isinstance(n, ast.Compare) and len(n.ops) == 1 and isinstance(n.ops[0], ast.Eq):
                 a, b = (eval(compile(ast.Expression(x), "t", "eval"), ns) for x in (n.left, n.comparators[0]))
                 if not (honest(a) and a == b):
@@ -58,7 +60,7 @@ for path, imports, cases in tests:
                 calls = [x for x in ast.walk(n) if isinstance(x, ast.Call) and getattr(x.func, "id", None) in ns]
                 if not all(honest(eval(compile(ast.Expression(x), "t", "eval"), ns)) for x in calls):
                     raise AssertionError
-                exec(t, ns)
+                exec(compile(ast.Module(ast.parse(t).body[-1:], []), "t", "exec"), ns)
         except AssertionError:
             bad.append(f"{path}: {t}\n    AssertionError"[:400])
         except BaseException as e:
